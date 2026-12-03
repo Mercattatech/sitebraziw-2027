@@ -1,0 +1,29 @@
+# Credenciais e segredos
+wp-config.php
+wp-content/wp-defender-secrets.php
+.env
+.env.*
+
+# Mídia, cache, backups e temporários do WordPress
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/ai1wm-backups/
+/wp-content/.defender-security-quarantine/
+/wp-content/advanced-cache.php
+/wp-content/wp-cache-config.php
+/wpfm-private-backups/
+*.log
+error_log
+
+# Subsites, pastas legadas e ambiente de servidor
+/aulas/
+/blog/
+/cgi-bin/
+/old/
+/sitenovo/
+/sophie/
+/sophie-antigo/
+/vendas/
+/wp/
