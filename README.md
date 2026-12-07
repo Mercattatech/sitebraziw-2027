@@ -1,40 +1,84 @@
-# Site Braziw — WordPress (2027)
+# Site Braziw — versão estática (2027)
 
-Repositório oficial do site principal da **Braziw** em WordPress + Elementor Pro (`hello-elementor`).
+Site institucional da **Braziw** (braziw.com.br), convertido de WordPress + Elementor para **HTML/CSS/JS estático**.
+O visual é idêntico ao do WordPress: as páginas são o HTML que o WordPress gerava, exportado página por página,
+com os mesmos CSS, scripts, fontes e imagens. Não há mais banco de dados, PHP de WordPress nem painel.
 
-## Estrutura do Repositório
+## Estrutura
 
-- **Raiz (`/`):** Core do WordPress, `.htaccess`, `wp-config-sample.php` e arquivos de entrada.
-- **`wp-content/themes/`:** Tema ativo `hello-elementor` (incluindo ajustes customizados em `functions.php`) e temas padrão.
-- **`wp-content/plugins/` e `mu-plugins/`:** Plugins do site (Elementor, Elementor Pro, Rank Math SEO, Code Snippets, WP Mail SMTP Pro, etc.).
-- **`wp-content/uploads/`:** Mídias, imagens e assets gerados do site principal.
-- **`wp-content/languages/`:** Arquivos de tradução (`pt_BR`).
+```
+site/                  ← O SITE. É esta pasta que vai para a hospedagem.
+  index.html           ← página inicial
+  <pagina>/index.html  ← cada página mantém a mesma URL do WordPress (ex.: /fale-conosco/)
+  categoria/…          ← listagens de notícias por categoria
+  wp-content/          ← CSS, JS, fontes e imagens (mesmos caminhos do WordPress, para não quebrar links)
+  wp-includes/         ← jQuery e scripts base usados pelas páginas
+  api/formulario.php   ← recebe os formulários (newsletter e Fale Conosco) e envia por e-mail
+  404.html, sitemap.xml, robots.txt, .htaccess
+api/                   ← fonte do endpoint de formulário (copiado para site/api/ na geração)
+scripts/
+  servidor-local.mjs   ← servidor para ver o site no computador
+  exportar-wordpress.mjs, gerar-estatico.mjs ← ferramentas usadas na migração (ver abaixo)
+```
 
-### Itens ignorados por segurança e organização (`.gitignore`)
+## Ver o site no computador
 
-- **Credenciais e segredos:** `wp-config.php`, `wp-content/wp-defender-secrets.php`, `.env*`.
-- **Banco de dados:** dumps `.sql` / `.sql.gz` não são versionados neste repositório.
-- **Caches, backups e quarentena:** `wp-content/cache/`, `wp-content/upgrade/`, `wp-content/ai1wm-backups/`, `wp-content/uploads/unlimited_elements_cache/`, `wp-content/uploads/wpo/`, `wp-content/uploads/wp-defender/`, `wpfm-private-backups/` e logs.
-- **Subsites e pastas legadas:** `aulas/`, `blog/`, `old/`, `sitenovo/`, `sophie/`, `sophie-antigo/`, `vendas/`, `wp/`, `cgi-bin/`.
+Requer apenas Node.js (18+):
 
-## Como rodar em ambiente local (`localhost`)
+```bash
+node scripts/servidor-local.mjs
+# abra http://localhost:8080
+```
 
-1. **Configurar o `wp-config.php`:**
-   - Copie `wp-config-sample.php` para `wp-config.php` e preencha os dados do seu banco MariaDB/MySQL local (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`).
-   - Em ambiente local, recomenda-se definir:
-     ```php
-     define( 'WP_CACHE', false );
-     define( 'DISABLE_WP_CRON', true );
-     define( 'WP_HTTP_BLOCK_EXTERNAL', true );
-     define( 'WP_HOME', 'http://localhost:8080' );
-     define( 'WP_SITEURL', 'http://localhost:8080' );
-     ```
-2. **Importar o banco de dados:**
-   - Crie o banco local (ex.: `braziw05` em `utf8mb4_unicode_ci`) e importe o dump SQL mais recente.
-   - Atualize `siteurl`, `home` e as referências de domínio para `http://localhost:8080` de forma *serialization-safe*.
-3. **Subir o servidor PHP:**
-   - Utilize PHP 8.2+ com extensões WordPress (`mysqli`, `pdo_mysql`, `curl`, `gd`, `mbstring`, `intl`, `zip`, `openssl`, `fileinfo`, `exif`) e OPcache ativado:
-     ```bash
-     php -S localhost:8080 -t . router.php
-     ```
-   - Caso utilize o ambiente portátil já configurado fora do repositório (`../.local-env`), basta executar `start-localhost.bat`.
+No servidor local o formulário é simulado (responde sucesso sem enviar e-mail).
+
+## Como editar o conteúdo
+
+As páginas são HTML gerado pelo Elementor: cada bloco tem classes como `elementor-element-xxxxxxx`.
+
+- **Texto**: abra `site/<pagina>/index.html`, procure o texto e altere direto no HTML.
+- **Imagem**: coloque o arquivo em `site/wp-content/uploads/AAAA/MM/` e troque o `src` (e o `srcset`, se houver)
+  no HTML. Imagens de fundo ficam no CSS da página: `site/wp-content/uploads/elementor/css/post-<ID>.css`.
+- **Estilo de uma página**: `site/wp-content/uploads/elementor/css/post-<ID>.css` (o ID está em
+  `data-elementor-id` no HTML).
+- **Cabeçalho, menu e rodapé** se repetem em todas as páginas (`elementor-location-header` /
+  `elementor-location-footer`). Para mudar o menu, altere em todos os `index.html` (busca e substituição no editor).
+- **Página nova**: copie a pasta de uma página parecida, renomeie e edite. Inclua a URL em `site/sitemap.xml`.
+
+## Formulários
+
+Os formulários do Elementor continuam com o mesmo visual e comportamento (validação, mensagem de sucesso).
+Antes eles enviavam para o `/wp-admin/admin-ajax.php` do WordPress; agora enviam para `site/api/formulario.php`,
+que manda um e-mail.
+
+**Configuração no servidor (obrigatória):** copie `site/api/config.exemplo.php` para `site/api/config.php`
+e preencha o e-mail que recebe os contatos. O `config.php` não é versionado.
+
+Requer hospedagem com PHP e a função `mail()` habilitada (padrão em hospedagens compartilhadas como Hostinger,
+Locaweb, HostGator).
+
+## Publicação
+
+Envie **o conteúdo da pasta `site/`** (incluindo o `.htaccess`, que é um arquivo oculto) para a raiz do domínio
+(`public_html/`). As URLs são as mesmas do WordPress, então links antigos, Google e redes sociais continuam funcionando.
+
+O `.htaccess` já cuida de: HTTPS, barra final nas URLs, página 404, redirecionamento dos sitemaps antigos do
+Rank Math e cache de arquivos estáticos.
+
+**Atenção:** as pastas de outros sites que ficam no mesmo servidor (`/blog/`, `/aulas/`, `/sophie/`, `/vendas/`,
+`/wp/` etc.) não fazem parte deste projeto. Ao substituir o WordPress, não apague essas pastas.
+
+## Como a migração foi feita (referência)
+
+1. `node scripts/exportar-wordpress.mjs`: percorreu o site no ar (sitemaps do Rank Math + links internos) e salvou
+   o HTML de cada página e todos os arquivos referenciados em `.cache/raw/`. Usa o cabeçalho `PageSpeed: off` para
+   receber os arquivos originais, sem as otimizações do mod_pagespeed do servidor.
+2. `node scripts/gerar-estatico.mjs`: transformou a captura em `site/`: removeu o que dependia do WordPress
+   (feeds, wp-json, oEmbed, scripts do mod_pagespeed, anti-spam CleanTalk), trocou URLs absolutas por caminhos
+   da raiz (canonical, Open Graph e dados estruturados continuam absolutos para SEO), apontou os formulários para
+   `api/formulario.php` e gerou `404.html`, `sitemap.xml`, `robots.txt` e `.htaccess`.
+
+Esses scripts só funcionam enquanto o WordPress estiver no ar. Depois de desligado, **`site/` é a fonte oficial**:
+edite direto nela. Rodar a exportação de novo apagaria as edições feitas em `site/`.
+
+O código WordPress original (core, tema, plugins, uploads) está no histórico do git (branch `main`, commit `6d9e9bee`).

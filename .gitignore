@@ -1,32 +1,17 @@
-# Credenciais e segredos
-wp-config.php
-wp-content/wp-defender-secrets.php
+# Configuração do formulário (contém o e-mail de destino; criar no servidor a partir do config.exemplo.php)
+/api/config.php
+/site/api/config.php
+
+# Segredos
 .env
 .env.*
 
-# Mídia, cache, backups e temporários do WordPress
-/wp-content/uploads/unlimited_elements_cache/
-/wp-content/uploads/wp-defender/
-/wp-content/uploads/wpo/
-/wp-content/uploads/wpo-plugins-tables-list.json
-/wp-content/cache/
-/wp-content/upgrade/
-/wp-content/upgrade-temp-backup/
-/wp-content/ai1wm-backups/
-/wp-content/.defender-security-quarantine/
-/wp-content/advanced-cache.php
-/wp-content/wp-cache-config.php
-/wpfm-private-backups/
-*.log
-error_log
+# Captura temporária da exportação do WordPress
+/.cache/
 
-# Subsites, pastas legadas e ambiente de servidor
-/aulas/
-/blog/
-/cgi-bin/
-/old/
-/sitenovo/
-/sophie/
-/sophie-antigo/
-/vendas/
-/wp/
+# Sistema / editores
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
