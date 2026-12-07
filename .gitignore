@@ -5,7 +5,10 @@ wp-content/wp-defender-secrets.php
 .env.*
 
 # Mídia, cache, backups e temporários do WordPress
-/wp-content/uploads/
+/wp-content/uploads/unlimited_elements_cache/
+/wp-content/uploads/wp-defender/
+/wp-content/uploads/wpo/
+/wp-content/uploads/wpo-plugins-tables-list.json
 /wp-content/cache/
 /wp-content/upgrade/
 /wp-content/upgrade-temp-backup/
